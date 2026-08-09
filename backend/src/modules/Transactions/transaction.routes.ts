@@ -5,6 +5,7 @@ import {
   getTransactionsByStatusController,
   getRecentTransactionsController,
   getTransactionEventsController,
+  getTransactionsForAdminController
 } from "./transaction.controller.js";
 //FOR POST TRANSACTION STUB
 import { prisma } from "../../PrismaClient/prismaclient.js";
@@ -12,17 +13,19 @@ import { TransactionStatus } from "@prisma/client";
 import { requireAdmin } from "../../common/middleware/auth.middleware.js";
 import { serializeBigInt } from "../../common/config/serialiseBigInt.js";
 import { createTransaction,createTransactionEvent } from "./transaction.database.js";
-import { reverseTransactionController } from "./transaction.controller.js";
+import { reverseTransactionController,getTransactionEventsForAdminController } from "./transaction.controller.js";
 //END FOR POST TRANSACTION STUB
 
 export const transactionRouter = express.Router();
-
+transactionRouter.get("/",requireAdmin,getTransactionsForAdminController,);
 transactionRouter.get("/recent",requireAdmin,getRecentTransactionsController,); //TESTED
+transactionRouter.get("/events/all",requireAdmin,getTransactionEventsForAdminController,);
 transactionRouter.get("/status/:status",requireAdmin,getTransactionsByStatusController,); //TESTED
 transactionRouter.get("/user/:userId",requireAdmin,getTransactionsByUserIdController,);   //TESTED
 transactionRouter.get("/:transactionId/events",requireAdmin,getTransactionEventsController,); //TESTED 
 transactionRouter.get("/:transactionId",requireAdmin,getTransactionByIdController,); //TESTED
 transactionRouter.post("/admin/reverse",requireAdmin, reverseTransactionController,);
+
 
 //----------------------------------------------------------------------------------------------------------------------------------------------------------------------
 

@@ -1,0 +1,16 @@
+{
+  "id": "1786280401837-8b7c7436",
+  "testType": "NORMAL",
+  "status": "COMPLETED",
+  "requestedVUs": 2,
+  "config": {
+    "testType": "NORMAL",
+    "vus": 2,
+    "durationSeconds": 20
+  },
+  "startedAt": "2026-08-09T13:00:01.838Z",
+  "updatedAt": "2026-08-09T13:00:24.449Z",
+  "pid": 10016,
+  "completedAt": "2026-08-09T13:00:24.449Z",
+  "durationMs": 22611
+}

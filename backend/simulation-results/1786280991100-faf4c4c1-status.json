@@ -1,0 +1,41 @@
+{
+  "id": "1786280991100-faf4c4c1",
+  "testType": "SPIKE",
+  "status": "COMPLETED",
+  "requestedVUs": 100,
+  "config": {
+    "testType": "SPIKE",
+    "stages": [
+      {
+        "duration": "20s",
+        "target": 5
+      },
+      {
+        "duration": "20s",
+        "target": 25
+      },
+      {
+        "duration": "20s",
+        "target": 50
+      },
+      {
+        "duration": "20s",
+        "target": 100
+      },
+      {
+        "duration": "20s",
+        "target": 25
+      },
+      {
+        "duration": "20s",
+        "target": 5
+      }
+    ],
+    "durationSeconds": 120
+  },
+  "startedAt": "2026-08-09T13:09:51.104Z",
+  "updatedAt": "2026-08-09T13:12:03.971Z",
+  "pid": 18796,
+  "completedAt": "2026-08-09T13:12:03.971Z",
+  "durationMs": 132867
+}

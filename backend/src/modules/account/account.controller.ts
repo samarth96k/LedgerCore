@@ -8,6 +8,8 @@ import {
   updateAccountStatus,
   getBalanceByAccountId,
   updateCachedBalance,
+  getAccountsForAdmin,
+  getAccountSearchIndexForAdmin
 } from "./account.database.js";
 import { serializeBigInt } from "../../common/config/serialiseBigInt.js";
 
@@ -50,7 +52,7 @@ export const getMyAccountController = async (req: Request, res: Response) => {
     }
     return res.status(200).json({
       success: true,
-      account,
+      account: serializeBigInt(account),
     });
   } catch (error) {
     logger.error(error);
@@ -121,11 +123,11 @@ export const freezeAccountController = async (
       });
     }
 
-    if(account.type===AccountType.SYSTEM){
-        return res.status(400).json({
-            success:false,
-            message:"System Accounts cannot be frozen"
-        })
+    if (account.type === AccountType.SYSTEM) {
+      return res.status(400).json({
+        success: false,
+        message: "System Accounts cannot be frozen",
+      });
     }
 
     const updatedAccount = await updateAccountStatus(
@@ -161,12 +163,10 @@ export const unfreezeAccountController = async (
         .json({ success: false, message: "Account not found" });
     }
     if (account.status === AccountStatus.CLOSE) {
-      return res
-        .status(409)
-        .json({
-          success: false,
-          message: "Closed accounts can not be reopened",
-        });
+      return res.status(409).json({
+        success: false,
+        message: "Closed accounts can not be reopened",
+      });
     }
     if (account.status === AccountStatus.ACTIVE) {
       return res
@@ -177,13 +177,11 @@ export const unfreezeAccountController = async (
       accountId,
       AccountStatus.ACTIVE,
     );
-    return res
-      .status(200)
-      .json({
-        success: true,
-        message: "Account unfrozen successfully",
-        account: updateAccountStatus,
-      });
+    return res.status(200).json({
+      success: true,
+      message: "Account unfrozen successfully",
+      account: updateAccountStatus,
+    });
   } catch (error) {
     logger.error(error);
     return res
@@ -274,6 +272,166 @@ export const getAccountBalanceController = async (
         lastLedgerEntryId: balance.lastLedgerEntryId,
         updatedAt: balance.updatedAt,
       },
+    });
+  } catch (error) {
+    logger.error(error);
+
+    return res.status(500).json({
+      success: false,
+      message: error instanceof Error ? error.message : "Internal Server Error",
+    });
+  }
+};
+
+export const getAccountsForAdminController = async (
+  req: Request,
+  res: Response,
+): Promise<Response> => {
+  try {
+    const page = Math.max(Number(req.query.page) || 1, 1);
+
+    const limit = Math.min(Math.max(Number(req.query.limit) || 20, 1), 100);
+
+    // ---------------------------------------------
+    // ACCOUNT STATUS
+    // ---------------------------------------------
+
+    let status: AccountStatus | undefined;
+
+    if (typeof req.query.status === "string") {
+      if (
+        !Object.values(AccountStatus).includes(
+          req.query.status as AccountStatus,
+        )
+      ) {
+        return res.status(400).json({
+          success: false,
+          message: "Invalid account status.",
+        });
+      }
+
+      status = req.query.status as AccountStatus;
+    }
+
+    // ---------------------------------------------
+    // ACCOUNT TYPE
+    // ---------------------------------------------
+
+    let type: AccountType | undefined;
+
+    if (typeof req.query.type === "string") {
+      if (!Object.values(AccountType).includes(req.query.type as AccountType)) {
+        return res.status(400).json({
+          success: false,
+          message: "Invalid account type.",
+        });
+      }
+
+      type = req.query.type as AccountType;
+    }
+
+    // ---------------------------------------------
+    // ACCOUNT ID
+    // ---------------------------------------------
+
+    const accountId =
+      typeof req.query.accountId === "string" ? req.query.accountId : undefined;
+
+    // ---------------------------------------------
+    // DATES
+    // ---------------------------------------------
+
+    let from: Date | undefined;
+    let to: Date | undefined;
+
+    if (typeof req.query.from === "string") {
+      from = new Date(req.query.from);
+
+      if (Number.isNaN(from.getTime())) {
+        return res.status(400).json({
+          success: false,
+          message: "Invalid from date.",
+        });
+      }
+    }
+
+    if (typeof req.query.to === "string") {
+      to = new Date(req.query.to);
+
+      if (Number.isNaN(to.getTime())) {
+        return res.status(400).json({
+          success: false,
+          message: "Invalid to date.",
+        });
+      }
+    }
+
+    // ---------------------------------------------
+    // SORT ORDER
+    // ---------------------------------------------
+
+    const order = req.query.order === "asc" ? "asc" : "desc";
+
+    // ---------------------------------------------
+    // DATABASE
+    // ---------------------------------------------
+
+    const result = await getAccountsForAdmin({
+      page,
+      limit,
+
+      ...(accountId !== undefined && {
+        accountId,
+      }),
+
+      ...(status !== undefined && {
+        status,
+      }),
+
+      ...(type !== undefined && {
+        type,
+      }),
+
+      ...(from !== undefined && {
+        from,
+      }),
+
+      ...(to !== undefined && {
+        to,
+      }),
+
+      order,
+    });
+
+    return res.status(200).json({
+      success: true,
+
+      accounts: serializeBigInt(result.accounts),
+
+      pagination: result.pagination,
+    });
+  } catch (error) {
+    logger.error(error);
+
+    return res.status(500).json({
+      success: false,
+
+      message: error instanceof Error ? error.message : "Internal Server Error",
+    });
+  }
+};
+
+export const getAccountSearchIndexForAdminController = async (
+  req: Request,
+  res: Response,
+): Promise<Response> => {
+  try {
+    const accounts =
+      await getAccountSearchIndexForAdmin();
+
+    return res.status(200).json({
+      success: true,
+      accounts,
     });
   } catch (error) {
     logger.error(error);

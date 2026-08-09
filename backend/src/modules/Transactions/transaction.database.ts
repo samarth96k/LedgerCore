@@ -211,3 +211,533 @@ export async function getLedgerEntriesByTransactionIdTx(
         },
     });
 }
+
+export interface AdminTransactionFilters {
+  page?: number;
+  limit?: number;
+
+  status?: TransactionStatus;
+  type?: TransactionType;
+
+  userId?: string;
+  transactionId?: string;
+
+  from?: Date;
+  to?: Date;
+
+  order?: "asc" | "desc";
+}
+
+export async function getTransactionsForAdmin(
+  filters: AdminTransactionFilters = {},
+) {
+  // ---------------------------------------------------------
+  // PAGINATION
+  // ---------------------------------------------------------
+
+  const page = Math.max(filters.page ?? 1, 1);
+
+  const limit = Math.min(
+    Math.max(filters.limit ?? 20, 1),
+    100,
+  );
+
+  const skip = (page - 1) * limit;
+
+  // ---------------------------------------------------------
+  // FILTERS
+  // ---------------------------------------------------------
+
+  const where: Prisma.TransactionWhereInput = {
+    ...(filters.transactionId && {
+      id: filters.transactionId,
+    }),
+
+    ...(filters.userId && {
+      initiatorUserId: filters.userId,
+    }),
+
+    ...(filters.status && {
+      status: filters.status,
+    }),
+
+    ...(filters.type && {
+      type: filters.type,
+    }),
+
+    ...((filters.from || filters.to) && {
+      createdAt: {
+        ...(filters.from && {
+          gte: filters.from,
+        }),
+
+        ...(filters.to && {
+          lte: filters.to,
+        }),
+      },
+    }),
+  };
+
+  // ---------------------------------------------------------
+  // QUERY
+  // ---------------------------------------------------------
+
+  const [transactions, total] =
+    await prisma.$transaction([
+      prisma.transaction.findMany({
+        where,
+
+        select: {
+          id: true,
+          type: true,
+          status: true,
+
+          initiatorUserId: true,
+
+          amount: true,
+          currency: true,
+
+          lockingStrategy: true,
+          reversalOfId: true,
+
+          failureReason: true,
+
+          createdAt: true,
+          updatedAt: true,
+
+          initiator: {
+            select: {
+              id: true,
+              name: true,
+              email: true,
+              role: true,
+            },
+          },
+
+          // ---------------------------------------------------
+          // ALL ACCOUNTING LEGS
+          // ---------------------------------------------------
+
+          ledgerEntries: {
+            select: {
+              id: true,
+              accountId: true,
+              direction: true,
+              amount: true,
+              balanceAfter: true,
+
+              account: {
+                select: {
+                  id: true,
+                  type: true,
+                  systemType: true,
+
+                  user: {
+                    select: {
+                      id: true,
+                      name: true,
+                      email: true,
+                    },
+                  },
+                },
+              },
+            },
+
+            orderBy: {
+              createdAt: "asc",
+            },
+          },
+
+          _count: {
+            select: {
+              ledgerEntries: true,
+              events: true,
+            },
+          },
+        },
+
+        orderBy: [
+          {
+            createdAt:
+              filters.order ?? "desc",
+          },
+          {
+            id:
+              filters.order ?? "desc",
+          },
+        ],
+
+        skip,
+        take: limit,
+      }),
+
+      prisma.transaction.count({
+        where,
+      }),
+    ]);
+
+  // ---------------------------------------------------------
+  // SYSTEM ACCOUNT NAMES
+  // ---------------------------------------------------------
+
+  const SYSTEM_ACCOUNT_NAMES: Record<
+    string,
+    string
+  > = {
+    DEPOSIT: "Cash Deposit",
+    WITHDRAWAL: "ATM Withdrawal",
+    PLATFORM_FEE: "Platform Fee",
+    TAX: "Tax",
+    CASHBACK: "Cashback",
+    DISCOUNT: "Discount",
+    SUSPENSE: "Suspense Account",
+  };
+
+  // ---------------------------------------------------------
+  // ACCOUNT DISPLAY NAME
+  // ---------------------------------------------------------
+
+  function getAccountName(
+    account: {
+      id: string;
+      systemType: string | null;
+      user: {
+        id: string;
+        name: string;
+        email: string;
+      } | null;
+    },
+  ) {
+    if (account.systemType !== null) {
+      return (
+        SYSTEM_ACCOUNT_NAMES[
+          account.systemType
+        ] ??
+        account.systemType
+          .toLowerCase()
+          .replace(/_/g, " ")
+          .replace(/\b\w/g, (c) =>
+            c.toUpperCase(),
+          )
+      );
+    }
+
+    return (
+      account.user?.name ??
+      "Unknown Account"
+    );
+  }
+
+  // ---------------------------------------------------------
+  // FORMAT TRANSACTIONS
+  // ---------------------------------------------------------
+
+  const formattedTransactions =
+    transactions.map((transaction) => {
+      const debits =
+        transaction.ledgerEntries.filter(
+          (entry) =>
+            entry.direction === "DEBIT",
+        );
+
+      const credits =
+        transaction.ledgerEntries.filter(
+          (entry) =>
+            entry.direction === "CREDIT",
+        );
+
+      // -----------------------------------------------------
+      // MAIN FROM
+      //
+      // Prefer a USER account.
+      // System accounts are fallback.
+      // -----------------------------------------------------
+
+      const mainFrom =
+        debits.find(
+          (entry) =>
+            entry.account.systemType ===
+            null,
+        ) ??
+        debits[0] ??
+        null;
+
+      // -----------------------------------------------------
+      // MAIN TO
+      //
+      // Prefer a USER account.
+      // System accounts are fallback.
+      // -----------------------------------------------------
+
+      const mainTo =
+        credits.find(
+          (entry) =>
+            entry.account.systemType ===
+            null,
+        ) ??
+        credits[0] ??
+        null;
+
+      // -----------------------------------------------------
+      // ADDITIONAL ENTRIES
+      //
+      // Everything except the primary From / To.
+      // These are what the dropdown will show.
+      // -----------------------------------------------------
+
+      const additionalEntries =
+        transaction.ledgerEntries
+          .filter(
+            (entry) =>
+              entry.id !==
+                mainFrom?.id &&
+              entry.id !==
+                mainTo?.id,
+          )
+          .map((entry) => ({
+            id: entry.id,
+
+            accountId:
+              entry.account.id,
+
+            name: getAccountName(
+              entry.account,
+            ),
+
+            email:
+              entry.account.user
+                ?.email ?? null,
+
+            direction:
+              entry.direction,
+
+            amount:
+              entry.amount,
+
+            balanceAfter:
+              entry.balanceAfter,
+
+            isSystemAccount:
+              entry.account.systemType !==
+              null,
+          }));
+
+      // -----------------------------------------------------
+      // MAIN FROM
+      // -----------------------------------------------------
+
+      const from = mainFrom
+        ? {
+            accountId:
+              mainFrom.account.id,
+
+            name: getAccountName(
+              mainFrom.account,
+            ),
+
+            email:
+              mainFrom.account.user
+                ?.email ?? null,
+
+            amount:
+              mainFrom.amount,
+
+            isSystemAccount:
+              mainFrom.account.systemType !==
+              null,
+          }
+        : null;
+
+      // -----------------------------------------------------
+      // MAIN TO
+      // -----------------------------------------------------
+
+      const to = mainTo
+        ? {
+            accountId:
+              mainTo.account.id,
+
+            name: getAccountName(
+              mainTo.account,
+            ),
+
+            email:
+              mainTo.account.user
+                ?.email ?? null,
+
+            amount:
+              mainTo.amount,
+
+            isSystemAccount:
+              mainTo.account.systemType !==
+              null,
+          }
+        : null;
+
+      // -----------------------------------------------------
+      // RESPONSE
+      // -----------------------------------------------------
+
+      return {
+        id: transaction.id,
+
+        type: transaction.type,
+
+        status: transaction.status,
+
+        amount: transaction.amount,
+
+        currency: transaction.currency,
+
+        initiatorUserId:
+          transaction.initiatorUserId,
+
+        initiator:
+          transaction.initiator,
+
+        from,
+
+        to,
+
+        additionalEntries,
+
+        lockingStrategy:
+          transaction.lockingStrategy,
+
+        reversalOfId:
+          transaction.reversalOfId,
+
+        failureReason:
+          transaction.failureReason,
+
+        createdAt:
+          transaction.createdAt,
+
+        updatedAt:
+          transaction.updatedAt,
+
+        ledgerEntryCount:
+          transaction._count.ledgerEntries,
+
+        eventCount:
+          transaction._count.events,
+      };
+    });
+
+  // ---------------------------------------------------------
+  // RESPONSE
+  // ---------------------------------------------------------
+
+  return {
+    transactions:
+      formattedTransactions,
+
+    pagination: {
+      page,
+      limit,
+      total,
+      totalPages:
+        Math.ceil(total / limit),
+    },
+  };
+}
+
+export interface AdminTransactionEventFilters {
+  page?: number;
+  limit?: number;
+
+  transactionId?: string;
+  event?: TransactionEventType;
+
+  from?: Date;
+  to?: Date;
+
+  order?: "asc" | "desc";
+}
+
+export async function getTransactionEventsForAdmin(
+  filters: AdminTransactionEventFilters = {},
+) {
+  const page = Math.max(filters.page ?? 1, 1);
+
+  const limit = Math.min(
+    Math.max(filters.limit ?? 20, 1),
+    100,
+  );
+
+  const skip = (page - 1) * limit;
+
+  const where: Prisma.TransactionEventWhereInput = {
+    ...(filters.transactionId && {
+      transactionId: filters.transactionId,
+    }),
+
+    ...(filters.event && {
+      event: filters.event,
+    }),
+
+    ...((filters.from || filters.to) && {
+      createdAt: {
+        ...(filters.from && {
+          gte: filters.from,
+        }),
+
+        ...(filters.to && {
+          lte: filters.to,
+        }),
+      },
+    }),
+  };
+
+  const [events, total] =
+    await prisma.$transaction([
+      prisma.transactionEvent.findMany({
+        where,
+
+        select: {
+          id: true,
+          transactionId: true,
+          event: true,
+          metadata: true,
+          createdAt: true,
+
+          transaction: {
+            select: {
+              type: true,
+              status: true,
+              amount: true,
+              currency: true,
+              initiatorUserId: true,
+            },
+          },
+        },
+
+        orderBy: [
+          {
+            createdAt: filters.order ?? "desc",
+          },
+          {
+            id: filters.order ?? "desc",
+          },
+        ],
+
+        skip,
+        take: limit,
+      }),
+
+      prisma.transactionEvent.count({
+        where,
+      }),
+    ]);
+
+  return {
+    events,
+
+    pagination: {
+      page,
+      limit,
+      total,
+      totalPages: Math.ceil(total / limit),
+    },
+  };
+}

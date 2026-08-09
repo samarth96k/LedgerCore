@@ -1,0 +1,150 @@
+
+         /\      Grafana   /‾‾/  
+    /\  /  \     |\  __   /  /   
+   /  \/    \    | |/ /  /   ‾‾\ 
+  /          \   |   (  |  (‾)  |
+ / __________ \  |_|\_\  \_____/ 
+
+
+     execution: local
+        script: C:\Users\DELL\Documents\PROJECTS\ledgercore\backend\src\Simulation\payment-normal.js
+        output: -
+
+     scenarios: (100.00%) 1 scenario, 2 max VUs, 50s max duration (incl. graceful stop):
+              * default: 2 looping VUs for 20s (gracefulStop: 30s)
+
+time="2026-08-09T18:30:01+05:30" level=info msg="==========================================" source=console
+time="2026-08-09T18:30:01+05:30" level=info msg="SIMULATION SETUP" source=console
+time="2026-08-09T18:30:01+05:30" level=info msg="==========================================" source=console
+time="2026-08-09T18:30:01+05:30" level=info msg="Users configured : 24" source=console
+time="2026-08-09T18:30:01+05:30" level=info msg="Login URL        : http://localhost:3000/api/user/login" source=console
+time="2026-08-09T18:30:01+05:30" level=info msg="Payment URL      : http://localhost:3000/payments" source=console
+time="2026-08-09T18:30:02+05:30" level=info msg="LOGIN SUCCESS: aditya.sharma@gmail.com | Account: a412c563-ce39-411b-b2f5-f77e7edcf138" source=console
+time="2026-08-09T18:30:02+05:30" level=info msg="LOGIN SUCCESS: jinanshverma@gmail.com | Account: 1e528295-ae78-4f56-9464-385567c5490e" source=console
+time="2026-08-09T18:30:02+05:30" level=info msg="LOGIN SUCCESS: pratyaksh@gmail.com | Account: 77d3cf69-bd54-4082-9586-537f0df6214b" source=console
+time="2026-08-09T18:30:02+05:30" level=info msg="LOGIN SUCCESS: ishaan.agarwal@gmail.com | Account: 2301e07f-feeb-4d5c-a646-5ca122b100c5" source=console
+time="2026-08-09T18:30:02+05:30" level=info msg="LOGIN SUCCESS: snehsingh@gmail.com | Account: 65058ec3-0ac0-41e5-82a3-c9328ea47cbe" source=console
+time="2026-08-09T18:30:02+05:30" level=info msg="LOGIN SUCCESS: yadav@gmail.com | Account: 40321a9c-b558-42b6-9daa-02ba1a7582bb" source=console
+time="2026-08-09T18:30:02+05:30" level=info msg="LOGIN SUCCESS: aakashjain@gmail.com | Account: a7bb74c3-a4c0-4f22-8231-fd68fda06e61" source=console
+time="2026-08-09T18:30:02+05:30" level=info msg="LOGIN SUCCESS: priyavrat@gmail.com | Account: a82eef0e-2750-4396-90be-7b766d63e866" source=console
+time="2026-08-09T18:30:02+05:30" level=info msg="LOGIN SUCCESS: ayush.kapoor@gmail.com | Account: 4f5e520b-794d-4c21-90e1-7b5aca2bd5ea" source=console
+time="2026-08-09T18:30:02+05:30" level=info msg="LOGIN SUCCESS: pranavmalhotra@gmail.com | Account: 17862f54-4844-4f2e-950d-02ba1bab8d45" source=console
+time="2026-08-09T18:30:02+05:30" level=info msg="LOGIN SUCCESS: samarth@gmail.com | Account: 8f553796-3a08-4fc7-a8e2-8f653f3221db" source=console
+time="2026-08-09T18:30:02+05:30" level=info msg="LOGIN SUCCESS: priyanshu.goel@gmail.com | Account: 712f474e-5049-4593-9b96-f9afe1c4f51b" source=console
+time="2026-08-09T18:30:02+05:30" level=info msg="LOGIN SUCCESS: tusharsaxena@gmail.com | Account: ad07f1a2-c0ba-42b7-a91d-508fcfc69222" source=console
+
+Run       [ 100% ] setup()
+default   [   0% ]
+time="2026-08-09T18:30:03+05:30" level=info msg="LOGIN SUCCESS: anurag@gmail.com | Account: 40516354-054e-41c1-a36e-0df93e8eb353" source=console
+time="2026-08-09T18:30:03+05:30" level=info msg="LOGIN SUCCESS: john.sharma@gmail.com | Account: 335aa66c-2de2-4b16-a885-679ef22ad38a" source=console
+time="2026-08-09T18:30:03+05:30" level=info msg="LOGIN SUCCESS: janeverma@gmail.com | Account: abd21201-42a5-421c-b75e-8ea7a223bdf9" source=console
+time="2026-08-09T18:30:03+05:30" level=info msg="LOGIN SUCCESS: yash@gmail.com | Account: 85403ff5-db37-4d57-8e71-7e79c28445fb" source=console
+time="2026-08-09T18:30:03+05:30" level=info msg="LOGIN SUCCESS: abhineeti.agarwal@gmail.com | Account: 14d06be6-8ea8-4f49-b6a4-a436e4d8b62f" source=console
+time="2026-08-09T18:30:03+05:30" level=info msg="LOGIN SUCCESS: navyasingh@gmail.com | Account: 139c9fa0-bee3-4e23-a480-eb3cabf8f6b2" source=console
+time="2026-08-09T18:30:03+05:30" level=info msg="LOGIN SUCCESS: yosha@gmail.com | Account: ae847306-dc82-44cf-97fe-aa26ac552b66" source=console
+time="2026-08-09T18:30:03+05:30" level=info msg="LOGIN SUCCESS: jenny.patel@gmail.com | Account: 4b85db5a-3083-46d0-bd5e-b75e1c8e9889" source=console
+time="2026-08-09T18:30:03+05:30" level=info msg="LOGIN SUCCESS: jiajain@gmail.com | Account: 79edbf7d-dc8a-4e96-a915-0f533f2dd510" source=console
+time="2026-08-09T18:30:03+05:30" level=info msg="LOGIN SUCCESS: vanshika@gmail.com | Account: 9a4951e8-6d9e-47e7-a4f5-4bf9782faa62" source=console
+time="2026-08-09T18:30:03+05:30" level=info msg="LOGIN SUCCESS: aarushi.kapoor@gmail.com | Account: 9a25308a-be65-471b-9a74-85d9e9f9a341" source=console
+time="2026-08-09T18:30:03+05:30" level=info msg="==========================================" source=console
+time="2026-08-09T18:30:03+05:30" level=info msg="Authenticated 24/24 users" source=console
+time="2026-08-09T18:30:03+05:30" level=info msg="==========================================" source=console
+
+running (02.0s), 2/2 VUs, 2 complete and 0 interrupted iterations
+default   [   1% ] 2 VUs  00.1s/20s
+
+running (03.0s), 2/2 VUs, 59 complete and 0 interrupted iterations
+default   [   6% ] 2 VUs  01.1s/20s
+
+running (04.0s), 2/2 VUs, 113 complete and 0 interrupted iterations
+default   [  11% ] 2 VUs  02.1s/20s
+
+running (05.0s), 2/2 VUs, 165 complete and 0 interrupted iterations
+default   [  16% ] 2 VUs  03.1s/20s
+
+running (06.0s), 2/2 VUs, 215 complete and 0 interrupted iterations
+default   [  21% ] 2 VUs  04.1s/20s
+
+running (07.0s), 2/2 VUs, 273 complete and 0 interrupted iterations
+default   [  26% ] 2 VUs  05.1s/20s
+
+running (08.0s), 2/2 VUs, 341 complete and 0 interrupted iterations
+default   [  31% ] 2 VUs  06.1s/20s
+
+running (09.0s), 2/2 VUs, 397 complete and 0 interrupted iterations
+default   [  36% ] 2 VUs  07.1s/20s
+
+running (10.0s), 2/2 VUs, 453 complete and 0 interrupted iterations
+default   [  41% ] 2 VUs  08.1s/20s
+
+running (11.0s), 2/2 VUs, 501 complete and 0 interrupted iterations
+default   [  46% ] 2 VUs  09.1s/20s
+
+running (12.0s), 2/2 VUs, 536 complete and 0 interrupted iterations
+default   [  51% ] 2 VUs  10.1s/20s
+
+running (13.0s), 2/2 VUs, 581 complete and 0 interrupted iterations
+default   [  56% ] 2 VUs  11.1s/20s
+
+running (14.0s), 2/2 VUs, 632 complete and 0 interrupted iterations
+default   [  61% ] 2 VUs  12.1s/20s
+
+running (15.0s), 2/2 VUs, 684 complete and 0 interrupted iterations
+default   [  66% ] 2 VUs  13.1s/20s
+
+running (16.0s), 2/2 VUs, 736 complete and 0 interrupted iterations
+default   [  71% ] 2 VUs  14.1s/20s
+
+running (17.0s), 2/2 VUs, 782 complete and 0 interrupted iterations
+default   [  76% ] 2 VUs  15.1s/20s
+
+running (18.0s), 2/2 VUs, 833 complete and 0 interrupted iterations
+default   [  81% ] 2 VUs  16.1s/20s
+
+running (19.0s), 2/2 VUs, 874 complete and 0 interrupted iterations
+default   [  86% ] 2 VUs  17.1s/20s
+
+running (20.0s), 2/2 VUs, 924 complete and 0 interrupted iterations
+default   [  91% ] 2 VUs  18.1s/20s
+
+running (21.0s), 2/2 VUs, 976 complete and 0 interrupted iterations
+default   [  96% ] 2 VUs  19.1s/20s
+
+
+  █ THRESHOLDS 
+
+    http_req_failed
+    ✓ 'rate<0.05' rate=0.00%
+
+
+  █ TOTAL RESULTS 
+
+    checks_total.......: 3036    138.631226/s
+    checks_succeeded...: 100.00% 3036 out of 3036
+    checks_failed......: 0.00%   0 out of 3036
+
+    ✓ payment HTTP 201
+    ✓ transactionId exists
+    ✓ payment SUCCESS
+
+    HTTP
+    http_req_duration..............: avg=40.01ms min=18.15ms med=37.74ms max=116.96ms p(90)=51.72ms p(95)=62.3ms 
+      { expected_response:true }...: avg=40.01ms min=18.15ms med=37.74ms max=116.96ms p(90)=51.72ms p(95)=62.3ms 
+    http_req_failed................: 0.00%  0 out of 1036
+    http_reqs......................: 1036   47.306308/s
+
+    EXECUTION
+    iteration_duration.............: avg=39.53ms min=18.15ms med=37.94ms max=117.48ms p(90)=49.78ms p(95)=57.31ms
+    iterations.....................: 1012   46.210409/s
+    vus............................: 2      min=0         max=2
+    vus_max........................: 2      min=2         max=2
+
+    NETWORK
+    data_received..................: 446 kB 20 kB/s
+    data_sent......................: 622 kB 28 kB/s
+
+
+
+
+running (21.9s), 0/2 VUs, 1012 complete and 0 interrupted iterations
+default ✓ [ 100% ] 2 VUs  20s

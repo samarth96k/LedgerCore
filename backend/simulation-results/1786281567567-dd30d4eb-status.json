@@ -1,0 +1,37 @@
+{
+  "id": "1786281567567-dd30d4eb",
+  "testType": "STRESS",
+  "status": "COMPLETED",
+  "requestedVUs": 150,
+  "config": {
+    "testType": "STRESS",
+    "stages": [
+      {
+        "duration": "30s",
+        "target": 10
+      },
+      {
+        "duration": "30s",
+        "target": 25
+      },
+      {
+        "duration": "30s",
+        "target": 50
+      },
+      {
+        "duration": "30s",
+        "target": 100
+      },
+      {
+        "duration": "30s",
+        "target": 150
+      }
+    ],
+    "durationSeconds": 150
+  },
+  "startedAt": "2026-08-09T13:19:27.578Z",
+  "updatedAt": "2026-08-09T13:22:01.517Z",
+  "pid": 21800,
+  "completedAt": "2026-08-09T13:22:01.517Z",
+  "durationMs": 153939
+}

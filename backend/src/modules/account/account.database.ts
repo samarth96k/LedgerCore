@@ -132,3 +132,131 @@ export async function getAccountById(
     return getAccountByIdTx(tx, accountId);
   });
 }
+
+export interface AdminAccountFilters {
+  page?: number;
+  limit?: number;
+
+  accountId?: string;
+  status?: AccountStatus;
+  type?: AccountType;
+
+  from?: Date;
+  to?: Date;
+
+  sortBy?: "createdAt";
+  order?: "asc" | "desc";
+}
+
+export async function getAccountsForAdmin(
+  filters: AdminAccountFilters = {},
+) {
+  const page = Math.max(filters.page ?? 1, 1);
+
+  const limit = Math.min(
+    Math.max(filters.limit ?? 20, 1),
+    100,
+  );
+
+  const skip = (page - 1) * limit;
+
+  const where: Prisma.AccountWhereInput = {
+    ...(filters.accountId && {
+      id: filters.accountId,
+    }),
+
+    ...(filters.status && {
+      status: filters.status,
+    }),
+
+    ...(filters.type && {
+      type: filters.type,
+    }),
+
+    ...((filters.from || filters.to) && {
+      createdAt: {
+        ...(filters.from && {
+          gte: filters.from,
+        }),
+
+        ...(filters.to && {
+          lte: filters.to,
+        }),
+      },
+    }),
+  };
+
+  const [accounts, total] = await prisma.$transaction([
+    prisma.account.findMany({
+      where,
+
+      select: {
+        id: true,
+        type: true,
+        systemType: true,
+        currency: true,
+        status: true,
+        version: true,
+        createdAt: true,
+
+        user: {
+          select: {
+            id: true,
+            name: true,
+            email: true,
+            role: true,
+          },
+        },
+
+        balance: {
+          select: {
+            cachedBalance: true,
+            lastLedgerEntryId: true,
+            updatedAt: true,
+          },
+        },
+      },
+
+      orderBy: {
+        createdAt: filters.order ?? "desc",
+      },
+
+      skip,
+      take: limit,
+    }),
+
+    prisma.account.count({
+      where,
+    }),
+  ]);
+
+  return {
+    accounts,
+
+    pagination: {
+      page,
+      limit,
+      total,
+      totalPages: Math.ceil(total / limit),
+    },
+  };
+}
+
+export async function getAccountSearchIndexForAdmin() {
+  return prisma.account.findMany({
+    select: {
+      id: true,
+
+      user: {
+        select: {
+          name: true,
+          email: true,
+        },
+      },
+    },
+
+    orderBy: {
+      createdAt: "desc",
+    },
+  });
+}

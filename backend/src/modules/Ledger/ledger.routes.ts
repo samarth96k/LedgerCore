@@ -3,6 +3,7 @@ import {
   getLedgerEntriesByTransactionIdController,
   getLedgerEntriesByAccountIdController,
   getLatestLedgerEntryController,
+  getLedgerEntriesForAdminController
 } from "./ledger.controller.js";
 import { prisma } from "../../PrismaClient/prismaclient.js";
 import { postJournal } from "./ledger.service.js";
@@ -18,6 +19,8 @@ ledgerRouter.get(
 ledgerRouter.get("/account/:accountId", getLedgerEntriesByAccountIdController); //tested
 
 ledgerRouter.get("/account/:accountId/latest", getLatestLedgerEntryController); //tested
+
+ledgerRouter.get("/",getLedgerEntriesForAdminController,);
 
 
 //-----------------------------------------------------------------------------------------------------------------------------------------------------

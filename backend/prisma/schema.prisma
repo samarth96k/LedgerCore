@@ -166,7 +166,8 @@ model Transaction {
 
   ledgerEntries LedgerEntry[]
   events        TransactionEvent[]
-@@index([updatedAt, status], map: "idx_transactions_updated_status")
+
+  @@index([updatedAt, status], map: "idx_transactions_updated_status")
   @@map("transactions")
 }
 
@@ -326,4 +327,62 @@ model AccountBalance {
   updatedAt DateTime @updatedAt
 
   @@map("account_balances")
+}
+
+model SimulationRun {
+  id String @id @default(uuid())
+
+  testType SimulationTestType
+  status   SimulationRunStatus
+
+  requestedVUs    Int
+  durationSeconds Int?
+
+  startedAt   DateTime
+  completedAt DateTime?
+
+  durationMs Int?
+
+  totalRequests  Int @default(0)
+  failedRequests Int @default(0)
+
+  failureRate Float?
+  throughput  Float?
+
+  avgLatencyMs Float?
+  p90LatencyMs Float?
+  p95LatencyMs Float?
+  p99LatencyMs Float?
+  maxLatencyMs Float?
+
+  checksPassed Int?
+  checksFailed Int?
+
+  details    Json?
+  rawResults Json?
+
+  errorMessage String?
+
+  initiatedByUserId String?
+
+  createdAt DateTime @default(now())
+
+  @@index([createdAt(sort: Desc)])
+  @@index([testType])
+  @@index([status])
+}
+
+enum SimulationTestType {
+  NORMAL
+  LOAD
+  SPIKE
+  STRESS
+}
+
+enum SimulationRunStatus {
+  QUEUED
+  RUNNING
+  COMPLETED
+  FAILED
+  CANCELLED
 }
